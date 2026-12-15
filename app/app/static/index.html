@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure Infra & DevSecOps Platform</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #121c30;
+      --border: #233252;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 2rem;
+    }
+    .container { max-width: 920px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .badge { padding: 0.35rem 0.75rem; border-radius: 999px; font-size: 0.8rem; background: rgba(34,197,94,0.15); color: var(--ok); border: 1px solid rgba(34,197,94,0.35); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    form { display: grid; grid-template-columns: 2fr 1fr 1.5fr auto; gap: 0.75rem; }
+    input, select, button {
+      padding: 0.6rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    button {
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+    th, td { text-align: left; padding: 0.65rem; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { color: var(--muted); font-weight: 600; }
+    .status { font-weight: 600; color: var(--ok); }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Secure Infra &amp; DevSecOps Platform</h1>
+        <p class="muted">Target Workload Registry (FastAPI + PostgreSQL, Cosign-signed, Kyverno-enforced)</p>
+      </div>
+      <span id="health-badge" class="badge">Checking...</span>
+    </header>
+
+    <div class="card">
+      <h3>Register Monitored Workload</h3>
+      <form id="asset-form">
+        <input id="name" placeholder="workload-name (e.g. payments-api)" required pattern="[a-zA-Z0-9._-]+" />
+        <select id="env">
+          <option value="staging">staging</option>
+          <option value="dev">dev</option>
+          <option value="prod">prod</option>
+        </select>
+        <input id="owner" placeholder="owner (e.g. secops)" value="platform-team" required />
+        <button type="submit">Register</button>
+      </form>
+      <p id="form-msg" class="muted"></p>
+    </div>
+
+    <div class="card">
+      <h3>Registered Workloads</h3>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Name</th><th>Environment</th><th>Owner</th><th>Status</th></tr>
+        </thead>
+        <tbody id="asset-rows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    async function refresh() {
+      try {
+        const health = await fetch('/readyz');
+        const badge = document.getElementById('health-badge');
+        if (health.ok) {
+          badge.textContent = 'API & DB Ready';
+        } else {
+          badge.textContent = 'Degraded';
+        }
+        const res = await fetch('/api/assets');
+        const items = await res.json();
+        const tbody = document.getElementById('asset-rows');
+        tbody.innerHTML = '';
+        for (const item of items) {
+          const tr = document.createElement('tr');
+          for (const val of [item.id, item.name, item.environment, item.owner, item.compliance_status]) {
+            const td = document.createElement('td');
+            td.textContent = String(val);
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        }
+      } catch (err) {
+        document.getElementById('health-badge').textContent = 'Offline';
+      }
+    }
+
+    document.getElementById('asset-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('form-msg');
+      const res = await fetch('/api/assets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('name').value,
+          environment: document.getElementById('env').value,
+          owner: document.getElementById('owner').value,
+        }),
+      });
+      if (res.ok) {
+        msg.textContent = 'Workload registered.';
+        e.target.reset();
+        await refresh();
+      } else {
+        const data = await res.json();
+        msg.textContent = data.detail || 'Error registering workload.';
+      }
+    });
+
+    refresh();
+  </script>
+</body>
+</html>

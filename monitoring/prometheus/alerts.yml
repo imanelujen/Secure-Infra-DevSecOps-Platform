@@ -1,0 +1,30 @@
+groups:
+  - name: devsecops-platform-alerts
+    rules:
+      - alert: TargetAPIDown
+        expr: up{service="target-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          compliance: ISO27001-A.8.16
+        annotations:
+          summary: "Target API endpoint is unreachable"
+          description: "Prometheus cannot scrape /metrics from {{ $labels.instance }}."
+
+      - alert: TargetDatabaseDisconnected
+        expr: devsecops_app_db_up == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Target API lost PostgreSQL connectivity"
+          description: "devsecops_app_db_up has been 0 for over 30 seconds."
+
+      - alert: HighHTTP5xxErrorRate
+        expr: sum(rate(devsecops_app_http_requests_total{status=~"5.."}[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Elevated HTTP 5xx error rate on Target API"
+          description: "More than 5% of requests are returning 5xx responses."

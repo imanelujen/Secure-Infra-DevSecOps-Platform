@@ -1,0 +1,47 @@
+---
+# CIS Linux & Docker Host Hardening Playbook (idempotent baseline)
+- name: Harden Infrastructure Host (CIS Benchmark Baseline)
+  hosts: all
+  become: true
+  vars:
+    ssh_allowed_cidr: "10.20.0.0/16"
+
+  tasks:
+    - name: Disable SSH root login and password authentication (CIS 5.2.8 / 5.2.12)
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "{{ item.regexp }}"
+        line: "{{ item.line }}"
+        validate: "sshd -t -f %s"
+      loop:
+        - { regexp: "^#?PermitRootLogin", line: "PermitRootLogin no" }
+        - { regexp: "^#?PasswordAuthentication", line: "PasswordAuthentication no" }
+        - { regexp: "^#?PermitEmptyPasswords", line: "PermitEmptyPasswords no" }
+        - { regexp: "^#?X11Forwarding", line: "X11Forwarding no" }
+      notify: Restart sshd
+
+    - name: Enforce kernel network hardening sysctl parameters (CIS 3.2 / 3.3)
+      ansible.posix.sysctl:
+        name: "{{ item.name }}"
+        value: "{{ item.value }}"
+        sysctl_set: true
+        state: present
+        reload: true
+      loop:
+        - { name: "net.ipv4.ip_forward", value: "0" }
+        - { name: "net.ipv4.conf.all.accept_redirects", value: "0" }
+        - { name: "net.ipv4.conf.all.send_redirects", value: "0" }
+        - { name: "net.ipv4.tcp_syncookies", value: "1" }
+        - { name: "kernel.randomize_va_space", value: "2" }
+
+    - name: Ensure auditd service is enabled and running (CIS 4.1.1)
+      ansible.builtin.service:
+        name: auditd
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Restart sshd
+      ansible.builtin.service:
+        name: sshd
+        state: restarted

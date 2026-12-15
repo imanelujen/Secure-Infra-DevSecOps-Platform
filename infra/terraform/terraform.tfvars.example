@@ -1,0 +1,8 @@
+use_localstack       = true
+localstack_endpoint  = "http://localhost:4566"
+aws_region           = "eu-west-1"
+project_name         = "devsecops-p2"
+admin_cidr           = "10.20.0.0/16"
+app_image            = "localhost:5001/devsecops-target-api:1.0.0"
+cluster_name         = "devsecops-cluster"
+deploy_k8s_workloads = true

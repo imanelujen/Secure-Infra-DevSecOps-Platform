@@ -1,0 +1,92 @@
+[
+  {
+    "check_id": "CIS-AWS-2.1.5",
+    "service": "s3",
+    "resource": "devsecops-p2-audit-reports",
+    "status": "PASS",
+    "severity": "CRITICAL",
+    "description": "S3 bucket enforces all four Public Access Block settings.",
+    "remediation": "Verified compliant."
+  },
+  {
+    "check_id": "CIS-AWS-2.1.1",
+    "service": "s3",
+    "resource": "devsecops-p2-audit-reports",
+    "status": "PASS",
+    "severity": "HIGH",
+    "description": "S3 bucket uses SSE-KMS with customer-managed key.",
+    "remediation": "Verified compliant."
+  },
+  {
+    "check_id": "CIS-AWS-2.1.4",
+    "service": "s3",
+    "resource": "devsecops-p2-audit-reports",
+    "status": "PASS",
+    "severity": "MEDIUM",
+    "description": "S3 bucket access logging is enabled to devsecops-p2-access-logs.",
+    "remediation": "Verified compliant."
+  },
+  {
+    "check_id": "CIS-AWS-5.2",
+    "service": "ec2",
+    "resource": "devsecops-p2-bastion-sg",
+    "status": "PASS",
+    "severity": "CRITICAL",
+    "description": "SSH ingress restricted to 10.20.0.0/16 (no 0.0.0.0/0 exposure).",
+    "remediation": "Verified compliant."
+  },
+  {
+    "check_id": "CIS-AWS-5.4",
+    "service": "ec2",
+    "resource": "devsecops-p2-default-sg-restricted",
+    "status": "PASS",
+    "severity": "HIGH",
+    "description": "Default VPC security group denies all ingress and egress.",
+    "remediation": "Verified compliant."
+  },
+  {
+    "check_id": "CIS-AWS-3.9",
+    "service": "vpc",
+    "resource": "devsecops-p2-vpc",
+    "status": "PASS",
+    "severity": "MEDIUM",
+    "description": "VPC flow logs enabled with 365-day encrypted retention.",
+    "remediation": "Verified compliant."
+  },
+  {
+    "check_id": "CIS-AWS-2.2.1",
+    "service": "ec2",
+    "resource": "devsecops-p2-hardened-node",
+    "status": "PASS",
+    "severity": "HIGH",
+    "description": "EBS root volume encrypted with KMS.",
+    "remediation": "Verified compliant."
+  },
+  {
+    "check_id": "CIS-AWS-5.6",
+    "service": "ec2",
+    "resource": "devsecops-p2-hardened-node",
+    "status": "PASS",
+    "severity": "HIGH",
+    "description": "EC2 enforces IMDSv2 (http_tokens = required).",
+    "remediation": "Verified compliant."
+  },
+  {
+    "check_id": "CIS-AWS-1.16",
+    "service": "iam",
+    "resource": "devsecops-p2-compliance-reporter-policy",
+    "status": "PASS",
+    "severity": "CRITICAL",
+    "description": "IAM role uses least-privilege scoped S3 actions only.",
+    "remediation": "Verified compliant."
+  },
+  {
+    "check_id": "CIS-AWS-1.14",
+    "service": "kms",
+    "resource": "devsecops-p2-kms",
+    "status": "PASS",
+    "severity": "MEDIUM",
+    "description": "KMS key automatic rotation is enabled.",
+    "remediation": "Verified compliant."
+  }
+]

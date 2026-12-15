@@ -1,0 +1,72 @@
+{
+  "Controls": [
+    {
+      "id": "5",
+      "text": "Kubernetes Policies",
+      "tests": [
+        {
+          "section": "5.2",
+          "desc": "Pod Security Standards",
+          "results": [
+            {
+              "test_number": "CIS-K8S-5.2.1",
+              "test_desc": "Minimize the admission of privileged containers",
+              "status": "PASS",
+              "severity": "CRITICAL",
+              "remediation": "Enforced by Kyverno disallow-privileged-containers."
+            },
+            {
+              "test_number": "CIS-K8S-5.2.6",
+              "test_desc": "Minimize the admission of root containers",
+              "status": "PASS",
+              "severity": "HIGH",
+              "remediation": "Enforced by Kyverno require-non-root-and-readonly and PSS restricted."
+            },
+            {
+              "test_number": "CIS-K8S-5.2.5",
+              "test_desc": "Minimize containers with allowPrivilegeEscalation",
+              "status": "PASS",
+              "severity": "HIGH",
+              "remediation": "allowPrivilegeEscalation = false verified on target-api and postgres."
+            },
+            {
+              "test_number": "CIS-K8S-5.3.2",
+              "test_desc": "Ensure all Namespaces have Network Policies defined",
+              "status": "PASS",
+              "severity": "HIGH",
+              "remediation": "default-deny-all and allow-api-to-postgres applied in devsecops-app."
+            },
+            {
+              "test_number": "CIS-K8S-5.1.6",
+              "test_desc": "Ensure Service Account Tokens are only mounted where necessary",
+              "status": "PASS",
+              "severity": "MEDIUM",
+              "remediation": "automount_service_account_token = false on workload pods."
+            },
+            {
+              "test_number": "CIS-K8S-5.7.3",
+              "test_desc": "Apply Security Context (seccomp + readOnlyRootFilesystem)",
+              "status": "PASS",
+              "severity": "MEDIUM",
+              "remediation": "RuntimeDefault seccomp and readOnlyRootFilesystem = true enabled."
+            },
+            {
+              "test_number": "CIS-K8S-4.2.6",
+              "test_desc": "Verify signed container images with Cosign + Kyverno",
+              "status": "PASS",
+              "severity": "CRITICAL",
+              "remediation": "Kyverno verify-signed-images ClusterPolicy active in Enforce mode."
+            },
+            {
+              "test_number": "CIS-K8S-1.2.1",
+              "test_desc": "Ensure anonymous-auth argument is set to false",
+              "status": "PASS",
+              "severity": "HIGH",
+              "remediation": "Compliant on kind control plane."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

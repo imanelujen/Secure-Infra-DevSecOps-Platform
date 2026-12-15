@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+override.tf
+override.tf.json
+
+# Secrets & Keys (NEVER commit keys or secrets to Git)
+*.pem
+*.key
+cosign.key
+!cosign.pub
+.env
+.env.*
+!.env.example
+secrets/
+*.sops.dec.*
+
+# Build, Artifacts & Reports
+.bin/
+reports/generated/
+artifacts/
+sbom-*.json
+*.tar
+
+# Node / Frontend
+node_modules/
+dist/
+
+# IDE / OS
+.DS_Store
+.vscode/
+.idea/

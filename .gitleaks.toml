@@ -1,0 +1,12 @@
+title = "DevSecOps Platform Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow documentation examples and sample compliance fixtures"
+paths = [
+  '''^docs/''',
+  '''^compliance/sample_reports/''',
+  '''^README\.md$'''
+]

@@ -1,0 +1,92 @@
+[
+  {
+    "check_id": "CIS-AWS-2.1.5",
+    "service": "s3",
+    "resource": "devsecops-p2-audit-reports",
+    "status": "FAIL",
+    "severity": "CRITICAL",
+    "description": "S3 bucket public access block was disabled before hardening.",
+    "remediation": "Enable aws_s3_bucket_public_access_block with all four flags set to true."
+  },
+  {
+    "check_id": "CIS-AWS-2.1.1",
+    "service": "s3",
+    "resource": "devsecops-p2-audit-reports",
+    "status": "FAIL",
+    "severity": "HIGH",
+    "description": "S3 bucket did not enforce customer-managed KMS encryption.",
+    "remediation": "Attach aws_s3_bucket_server_side_encryption_configuration using aws:kms."
+  },
+  {
+    "check_id": "CIS-AWS-2.1.4",
+    "service": "s3",
+    "resource": "devsecops-p2-audit-reports",
+    "status": "FAIL",
+    "severity": "MEDIUM",
+    "description": "S3 server access logging was not configured.",
+    "remediation": "Configure aws_s3_bucket_logging targeting a dedicated access-logs bucket."
+  },
+  {
+    "check_id": "CIS-AWS-5.2",
+    "service": "ec2",
+    "resource": "sg-unhardened-bastion",
+    "status": "FAIL",
+    "severity": "CRITICAL",
+    "description": "Security group allowed SSH port 22 from 0.0.0.0/0.",
+    "remediation": "Restrict port 22 ingress to trusted admin_cidr (10.20.0.0/16)."
+  },
+  {
+    "check_id": "CIS-AWS-5.4",
+    "service": "ec2",
+    "resource": "vpc-default-sg",
+    "status": "FAIL",
+    "severity": "HIGH",
+    "description": "Default VPC security group permitted unrestricted egress.",
+    "remediation": "Manage aws_default_security_group with empty ingress/egress blocks."
+  },
+  {
+    "check_id": "CIS-AWS-3.9",
+    "service": "vpc",
+    "resource": "devsecops-p2-vpc",
+    "status": "FAIL",
+    "severity": "MEDIUM",
+    "description": "VPC flow logs were disabled.",
+    "remediation": "Attach aws_flow_log streaming ALL traffic to KMS-encrypted CloudWatch log group."
+  },
+  {
+    "check_id": "CIS-AWS-2.2.1",
+    "service": "ec2",
+    "resource": "i-0baseline001",
+    "status": "FAIL",
+    "severity": "HIGH",
+    "description": "EC2 root EBS volume was unencrypted.",
+    "remediation": "Set encrypted = true and kms_key_id on root_block_device."
+  },
+  {
+    "check_id": "CIS-AWS-5.6",
+    "service": "ec2",
+    "resource": "i-0baseline001",
+    "status": "FAIL",
+    "severity": "HIGH",
+    "description": "EC2 instance metadata allowed IMDSv1 (http_tokens = optional).",
+    "remediation": "Enforce metadata_options { http_tokens = 'required' }."
+  },
+  {
+    "check_id": "CIS-AWS-1.16",
+    "service": "iam",
+    "resource": "baseline-admin-policy",
+    "status": "FAIL",
+    "severity": "CRITICAL",
+    "description": "IAM policy granted Action: '*' on Resource: '*'.",
+    "remediation": "Replace wildcard policy with scoped S3 read/write permissions."
+  },
+  {
+    "check_id": "CIS-AWS-1.14",
+    "service": "kms",
+    "resource": "devsecops-p2-kms",
+    "status": "PASS",
+    "severity": "MEDIUM",
+    "description": "KMS key automatic rotation is enabled.",
+    "remediation": "No action required."
+  }
+]
