@@ -149,20 +149,39 @@ resource "aws_iam_instance_profile" "compliance_reporter" {
 }
 
 # Hardened EC2 instance in LocalStack (IMDSv2 required, encrypted EBS, detailed monitoring)
+data "aws_ami" "amazon_linux_2" {
+  most_recent = true
+  owners      = ["amazon"]
+
+  filter {
+    name   = "name"
+    values = ["amzn2-ami-hvm-*-x86_64-gp2"]
+  }
+
+  filter {
+    name   = "state"
+    values = ["available"]
+  }
+}
+
 resource "aws_instance" "hardened_node" {
-  ami                         = "ami-0c55b159cbfafe1f0"
+  ami                         = data.aws_ami.amazon_linux_2.id
   instance_type               = "t3.small"
   subnet_id                   = var.subnet_id
   vpc_security_group_ids      = [var.app_sg_id, var.bastion_sg_id]
   associate_public_ip_address = false
   ebs_optimized               = true
-  monitoring                  = true
+  monitoring                  = var.enable_detailed_monitoring
   iam_instance_profile        = aws_iam_instance_profile.compliance_reporter.name
 
-  metadata_options {
-    http_endpoint               = "enabled"
-    http_tokens                 = "required"
-    http_put_response_hop_limit = 1
+  dynamic "metadata_options" {
+    for_each = var.enable_imdsv2 ? [1] : []
+
+    content {
+      http_endpoint               = "enabled"
+      http_tokens                 = "required"
+      http_put_response_hop_limit = 1
+    }
   }
 
   root_block_device {

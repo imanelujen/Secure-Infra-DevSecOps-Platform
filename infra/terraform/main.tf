@@ -13,6 +13,8 @@ module "aws_hardened" {
   app_sg_id        = module.network.app_security_group_id
   bastion_sg_id    = module.network.bastion_security_group_id
   vpc_id           = module.network.vpc_id
+  enable_detailed_monitoring = !var.use_localstack
+  enable_imdsv2              = !var.use_localstack
 }
 
 module "kubernetes_cluster" {

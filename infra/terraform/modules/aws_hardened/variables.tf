@@ -17,3 +17,11 @@ variable "bastion_sg_id" {
 variable "vpc_id" {
   type = string
 }
+
+variable "enable_detailed_monitoring" {
+  type = bool
+}
+
+variable "enable_imdsv2" {
+  type = bool
+}

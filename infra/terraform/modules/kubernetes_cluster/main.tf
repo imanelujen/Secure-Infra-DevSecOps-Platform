@@ -41,6 +41,14 @@ resource "kind_cluster" "default" {
   }
 }
 
+resource "terraform_data" "connect_registry" {
+  input = kind_cluster.default.name
+
+  provisioner "local-exec" {
+    command = "docker network connect kind devsecops-registry 2>/dev/null || true"
+  }
+}
+
 resource "kubernetes_namespace" "app" {
   count = var.deploy_k8s_workloads ? 1 : 0
 
@@ -286,8 +294,9 @@ resource "kubernetes_deployment" "postgres" {
           }
 
           security_context {
+            run_as_non_root          = true
             allow_privilege_escalation = false
-            read_only_root_filesystem  = true
+            read_only_root_filesystem  = false
             capabilities {
               drop = ["ALL"]
             }
@@ -310,8 +319,8 @@ resource "kubernetes_deployment" "postgres" {
           }
 
           volume_mount {
-            name       = "pg-run"
-            mount_path = "/var/run/postgresql"
+            name       = "tmp"
+            mount_path = "/tmp"
           }
 
           readiness_probe {
@@ -329,7 +338,7 @@ resource "kubernetes_deployment" "postgres" {
         }
 
         volume {
-          name = "pg-run"
+          name = "tmp"
           empty_dir {}
         }
       }
@@ -417,6 +426,7 @@ resource "kubernetes_deployment" "target_api" {
           }
 
           security_context {
+            run_as_non_root          = true
             allow_privilege_escalation = false
             read_only_root_filesystem  = true
             capabilities {
@@ -467,7 +477,7 @@ resource "kubernetes_deployment" "target_api" {
     }
   }
 
-  depends_on = [kubernetes_deployment.postgres]
+  depends_on = [kubernetes_deployment.postgres, terraform_data.connect_registry]
 }
 
 resource "kubernetes_service" "target_api" {
